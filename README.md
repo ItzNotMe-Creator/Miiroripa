@@ -1,2 +1,2 @@
 # MirrorFlow
-Native iPhone screen broadcaster and Windows receiver. Local trusted Wi-Fi only; video stream is not encrypted. iOS build is unsigned and needs Sideloadly with compatible broadcast extension and App Group provisioning. Device testing pending.
+Native iOS ReplayKit screen broadcaster. Pair with the Windows receiver using its QR code. Trusted LAN only. Unsigned IPA requires compatible signing of the app, broadcast extension and shared App Group. Video only, device testing pending.

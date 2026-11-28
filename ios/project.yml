@@ -1,0 +1,48 @@
+name: MirrorFlow
+options:
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  MirrorFlow:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mirrorflow.local
+        CODE_SIGN_ENTITLEMENTS: Shared.entitlements
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSCameraUsageDescription: Scan PC pairing QR.
+        NSLocalNetworkUsageDescription: Stream to your PC.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    dependencies:
+      - target: Broadcast
+        embed: true
+  Broadcast:
+    type: app-extension
+    platform: iOS
+    sources: [Broadcast]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mirrorflow.local.broadcast
+        CODE_SIGN_ENTITLEMENTS: Shared.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Broadcast/Info.plist
+      properties:
+        CFBundleDisplayName: MirrorFlow Broadcast
+        NSLocalNetworkUsageDescription: Stream to your PC.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
