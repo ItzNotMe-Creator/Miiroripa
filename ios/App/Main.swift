@@ -16,12 +16,12 @@ struct Home: View {
  Button("Save pairing") { save() }
  Divider()
  Text("Start broadcast, then open Eufy.").font(.headline)
- Picker().frame(width:60,height:60)
+ BroadcastPicker().frame(width:60,height:60)
  Spacer()
  }.padding(28).navigationTitle("MirrorFlow").sheet(isPresented:$scan) { Scanner { value in code=value;scan=false;save() } } }.preferredColorScheme(.dark) }
  func save(){let p=code.split(separator:"#",maxSplits:1);guard p.count==2,let u=URL(string:String(p[0])),u.scheme=="http",u.path=="/frame",p[1].count==32,let d=UserDefaults(suiteName:"group.com.mirrorflow.local") else {status="Invalid pairing code";return};d.set(String(p[0]),forKey:"url");d.set(String(p[1]),forKey:"token");status="Paired. Start broadcast."}
 }
-struct Picker:UIViewRepresentable {func makeUIView(context:Context)->RPSystemBroadcastPickerView {let v=RPSystemBroadcastPickerView();v.showsMicrophoneButton=false;return v};func updateUIView(_ v:RPSystemBroadcastPickerView,context:Context){}}
+struct BroadcastPicker:UIViewRepresentable {func makeUIView(context:Context)->RPSystemBroadcastPickerView {let v=RPSystemBroadcastPickerView();v.showsMicrophoneButton=false;return v};func updateUIView(_ v:RPSystemBroadcastPickerView,context:Context){}}
 struct Scanner:UIViewControllerRepresentable {var callback:(String)->Void;func makeUIViewController(context:Context)->Camera {let c=Camera();c.callback=callback;return c};func updateUIViewController(_ c:Camera,context:Context){}}
 final class Camera:UIViewController,AVCaptureMetadataOutputObjectsDelegate {
  let session=AVCaptureSession();var callback:((String)->Void)?;var preview:AVCaptureVideoPreviewLayer?;var sent=false
