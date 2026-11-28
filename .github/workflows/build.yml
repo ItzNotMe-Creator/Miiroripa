@@ -1,5 +1,5 @@
 name: Build MirrorFlow IPA
-on: [push, workflow_dispatch]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -14,7 +14,10 @@ jobs:
           xcodebuild -project MirrorFlow.xcodeproj -scheme MirrorFlow -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/MirrorFlow.app Payload/
+          test -f Payload/MirrorFlow.app/MirrorFlow
+          test -d Payload/MirrorFlow.app/PlugIns/Broadcast.appex
           zip -qr MirrorFlow.ipa Payload
+          unzip -t MirrorFlow.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: MirrorFlow-iOS
