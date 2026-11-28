@@ -1,5 +1,5 @@
 name: Build MirrorFlow IPA
-on: [push, workflow_dispatch]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -7,14 +7,24 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
+      - run: command -v xcodegen || brew install xcodegen
       - run: |
           cd ios
           xcodegen generate
-          xcodebuild -project MirrorFlow.xcodeproj -scheme MirrorFlow -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          set -o pipefail
+          xcodebuild -project MirrorFlow.xcodeproj -scheme MirrorFlow -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/MirrorFlow.app Payload/
+          test -f Payload/MirrorFlow.app/MirrorFlow
+          test -d Payload/MirrorFlow.app/PlugIns/Broadcast.appex
           zip -qr MirrorFlow.ipa Payload
+          unzip -t MirrorFlow.ipa
+      - name: Save compiler diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Compiler-log
+          path: ios/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: MirrorFlow-iOS
